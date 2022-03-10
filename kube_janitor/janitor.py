@@ -78,7 +78,7 @@ def get_deployment_time(
                 return max(creation_timestamp, parse_time(deployment_time))
             except ValueError as e:
                 logger.warning(
-                    f"Invalid {deployment_time_annotation} in {resource.namespace}/{resource.name}: {e}"
+                    f'Invalid {deployment_time_annotation} in {resource.namespace+"/" if resource.namespace else ""}{resource.name}: {e}'
                 )
 
     return creation_timestamp
@@ -93,7 +93,7 @@ def get_delete_notification_time(
 def add_notification_flag(resource, dry_run: bool):
     if dry_run:
         logger.info(
-            f"**DRY-RUN**: {resource.kind} {resource.namespace}/{resource.name} would be annotated as janitor/notified: yes"
+            f'**DRY-RUN**: {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} would be annotated as janitor/notified: yes'
         )
     else:
         resource.annotations[NOTIFIED_ANNOTATION] = "yes"
@@ -112,7 +112,7 @@ def send_delete_notification(
     resource, reason: str, expire: datetime.datetime, dry_run: bool
 ):
     formatted_expire_datetime = expire.strftime("%Y-%m-%dT%H:%M:%SZ")
-    message = f"{resource.kind} {resource.name} will be deleted at {formatted_expire_datetime} ({reason})"
+    message = f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} will be deleted at {formatted_expire_datetime} ({reason})'
     logger.info(message)
     create_event(resource, message, "DeleteNotification", dry_run=dry_run)
     add_notification_flag(resource, dry_run=dry_run)
@@ -156,11 +156,11 @@ def create_event(resource, message: str, reason: str, dry_run: bool):
 def delete(resource, wait_after_delete: int, dry_run: bool):
     if dry_run:
         logger.info(
-            f"**DRY-RUN**: would delete {resource.kind} {resource.namespace}/{resource.name}"
+            f'**DRY-RUN**: would delete {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}'
         )
     else:
         logger.info(
-            f'Deleting {resource.kind} {resource.namespace or ""}{"/" if resource.namespace else ""}{resource.name}..'
+            f'Deleting {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}..'
         )
         try:
             # force cascading delete also for older objects (e.g. extensions/v1beta1)
@@ -169,7 +169,7 @@ def delete(resource, wait_after_delete: int, dry_run: bool):
             resource.delete(propagation_policy="Background")
         except Exception as e:
             logger.error(
-                f"Could not delete {resource.kind} {resource.namespace}/{resource.name}: {e}"
+                f'Could not delete {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}: {e}'
             )
         if wait_after_delete > 0:
             logger.debug(f"Waiting {wait_after_delete}s after deletion")
@@ -196,7 +196,7 @@ def handle_resource_on_ttl(
         for rule in rules:
             if rule.matches(resource, context):
                 logger.debug(
-                    f"Rule {rule.id} applies {rule.ttl} TTL to {resource.kind} {resource.namespace}/{resource.name}"
+                    f'Rule {rule.id} applies {rule.ttl} TTL to {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}'
                 )
                 ttl = rule.ttl
                 reason = f"rule {rule.id} matches"
@@ -207,7 +207,9 @@ def handle_resource_on_ttl(
         try:
             ttl_seconds = parse_ttl(ttl)
         except ValueError as e:
-            logger.info(f"Ignoring invalid TTL on {resource.kind} {resource.name}: {e}")
+            logger.info(
+                f'Ignoring invalid TTL on {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}: {e}'
+            )
         else:
             if ttl_seconds > 0:
                 counter[f"{resource.endpoint}-with-ttl"] = 1
@@ -217,10 +219,10 @@ def handle_resource_on_ttl(
                 age = utcnow() - deployment_time
                 age_formatted = format_duration(int(age.total_seconds()))
                 logger.debug(
-                    f"{resource.kind} {resource.name} with {ttl} TTL is {age_formatted} old"
+                    f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} with {ttl} TTL is {age_formatted} old'
                 )
                 if age.total_seconds() > ttl_seconds:
-                    message = f"{resource.kind} {resource.name} with {ttl} TTL is {age_formatted} old and will be deleted ({reason})"
+                    message = f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} with {ttl} TTL is {age_formatted} old and will be deleted ({reason})'
                     logger.info(message)
                     if delete_notification:
                         create_event(
@@ -257,13 +259,13 @@ def handle_resource_on_expiry(
             expiry_timestamp = parse_expiry(expiry)
         except ValueError as e:
             logger.info(
-                f"Ignoring invalid expiry date on {resource.kind} {resource.name}: {e}"
+                f'Ignoring invalid expiry date on {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}: {e}'
             )
         else:
             counter[f"{resource.endpoint}-with-expiry"] = 1
             now = utcnow()
             if now > expiry_timestamp:
-                message = f"{resource.kind} {resource.name} expired on {expiry} and will be deleted ({reason})"
+                message = f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} expired on {expiry} and will be deleted ({reason})'
                 logger.info(message)
                 if delete_notification:
                     create_event(
@@ -273,7 +275,7 @@ def handle_resource_on_expiry(
                 counter[f"{resource.endpoint}-deleted"] = 1
             else:
                 logging.debug(
-                    f"{resource.kind} {resource.name} will expire on {expiry}"
+                    f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} will expire on {expiry}'
                 )
                 if delete_notification:
                     notification_time = get_delete_notification_time(
