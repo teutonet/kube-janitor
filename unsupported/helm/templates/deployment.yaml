@@ -12,7 +12,7 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      application: kube-janitor
+      app: kube-janitor
   template:
     metadata:
       labels:
