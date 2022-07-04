@@ -34,4 +34,3 @@ push: docker
 .PHONY: helm-docs
 helm-docs:
 	@helm-docs -o Values.md
-

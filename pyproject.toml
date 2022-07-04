@@ -6,16 +6,13 @@ description = "Clean up (delete) Kubernetes resources after a configured TTL (ti
 authors = ["Henning Jacobs <henning@jacobs1.de>"]
 
 [tool.poetry.dependencies]
-python = ">=3.7"
+python = ">=3.8,<4"
 jmespath = "*"
 pykube-ng = "*"
 
 [tool.poetry.dev-dependencies]
 coverage = "*"
 coveralls = "*"
-flake8 = "*"
 pytest = "*"
 pytest-cov = "*"
-black = "^19.10b0"
-mypy = "^0.761"
-pre-commit = "^1.21.0"
+pre-commit = "^2.9.2"
