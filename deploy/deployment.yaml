@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   labels:
     application: kube-janitor
-    version: v20.10.0
+    version: v22.7.0
   name: kube-janitor
 spec:
   replicas: 1
@@ -14,13 +14,13 @@ spec:
     metadata:
       labels:
         application: kube-janitor
-        version: v20.10.0
+        version: v22.7.0
     spec:
       serviceAccountName: kube-janitor
       containers:
       - name: janitor
         # see https://codeberg.org/hjacobs/kube-janitor/releases
-        image: hjacobs/kube-janitor:20.10.0
+        image: hjacobs/kube-janitor:22.7.0
         args:
           # dry run by default, remove to perform clean up
           - --dry-run
