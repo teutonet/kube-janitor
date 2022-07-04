@@ -224,10 +224,9 @@ def handle_resource_on_ttl(
                 if age.total_seconds() > ttl_seconds:
                     message = f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} with {ttl} TTL is {age_formatted} old and will be deleted ({reason})'
                     logger.info(message)
-                    if delete_notification:
-                        create_event(
-                            resource, message, "TimeToLiveExpired", dry_run=dry_run
-                        )
+                    create_event(
+                        resource, message, "TimeToLiveExpired", dry_run=dry_run
+                    )
                     delete(
                         resource, wait_after_delete=wait_after_delete, dry_run=dry_run
                     )
@@ -267,10 +266,7 @@ def handle_resource_on_expiry(
             if now > expiry_timestamp:
                 message = f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} expired on {expiry} and will be deleted ({reason})'
                 logger.info(message)
-                if delete_notification:
-                    create_event(
-                        resource, message, "ExpiryTimeReached", dry_run=dry_run
-                    )
+                create_event(resource, message, "ExpiryTimeReached", dry_run=dry_run)
                 delete(resource, wait_after_delete=wait_after_delete, dry_run=dry_run)
                 counter[f"{resource.endpoint}-deleted"] = 1
             else:
