@@ -303,8 +303,8 @@ def clean_up(
     cache: Dict[str, Any] = {}
 
     if (
-        "all" in include_resources and "namespace" not in exclude_resources
-    ) or "namespace" in include_resources:
+        "all" in include_resources and "namespaces" not in exclude_resources
+    ) or "namespaces" in include_resources:
         namespaces = []
 
         if "all" in include_namespaces:
