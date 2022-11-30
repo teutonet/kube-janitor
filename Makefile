@@ -19,8 +19,8 @@ test: install lint
 	poetry run coverage report
 
 version:
-	sed -i "s/version: v.*/version: v$(VERSION)/" deploy/*/*.yaml
-	sed -i "s/kube-janitor:.*/kube-janitor:$(VERSION)/" deploy/*/*.yaml
+	sed -i "s/version: v.*/version: v$(VERSION)/" deploy/*.yaml
+	sed -i "s/kube-janitor:.*/kube-janitor:$(VERSION)/" deploy/*.yaml
 
 docker:
 	docker buildx create --use
