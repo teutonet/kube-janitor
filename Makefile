@@ -15,7 +15,7 @@ lint:
 	poetry run pre-commit run --all-files
 
 test: install lint
-	poetry run coverage run --source=kube_janitor -m py.test -v
+	poetry run coverage run --source=kube_janitor -m pytest -v
 	poetry run coverage report
 
 version:

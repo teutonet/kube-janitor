@@ -182,7 +182,7 @@ def handle_resource_on_ttl(
     delete_notification: int,
     deployment_time_annotation: Optional[str] = None,
     resource_context_hook: Optional[Callable[[APIObject, dict], Dict[str, Any]]] = None,
-    cache: Dict[str, Any] = None,
+    cache: Optional[Dict[str, Any]] = None,
     wait_after_delete: int = 0,
     dry_run: bool = False,
 ):
