@@ -1,17 +1,14 @@
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: {{ template "chart.fullname" . }}
+  name: {{ include "kubeJanitor.fullname" . }}
   labels:
-    app: {{ template "chart.name" . }}
-    chart: {{ template "chart.chart" . }}
-    release: {{ .Release.Name }}
-    heritage: {{ .Release.Service }}
+    {{- include "kubeJanitor.labels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ template "chart.fullname" . }}
+  name: {{ include "kubeJanitor.fullname" . }}
 subjects:
 - kind: ServiceAccount
-  name: {{ template "chart.fullname" . }}
+  name: {{ include "kubeJanitor.fullname" . }}
   namespace: {{ .Release.Namespace }}
