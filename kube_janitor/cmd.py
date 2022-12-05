@@ -32,6 +32,10 @@ def get_parser():
         action="store_true"
     )
     parser.add_argument(
+        "--log-format", help="Set log format [raw|json] (default: raw)",
+        default='raw'
+    )
+    parser.add_argument(
         "--once", help="Run loop only once and exit", action="store_true"
     )
     parser.add_argument(
