@@ -32,8 +32,9 @@ def get_parser():
         action="store_true"
     )
     parser.add_argument(
-        "--log-format", help="Set custom log format using Python logging formatting"
-        default='raw'
+        "--log-format",
+        help="Set custom log format using Python logging formatting\n(default: '%%(asctime)s %%(levelname)s: %%(message)s')",
+        default="%(asctime)s %(levelname)s: %(message)s"
     )
     parser.add_argument(
         "--once", help="Run loop only once and exit", action="store_true"

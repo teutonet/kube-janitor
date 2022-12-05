@@ -18,13 +18,8 @@ def main(args=None):
     parser = cmd.get_parser()
     args = parser.parse_args(args)
 
-    if args.log_format:
-        log_format = args.log_format
-    else:
-        log_format = "%(asctime)s %(levelname)s: %(message)s"
-
     logging.basicConfig(
-        format=log_format,
+        format=args.log_format,
         level=logging.DEBUG if args.debug else logging.INFO,
     )
 
