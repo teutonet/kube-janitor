@@ -32,7 +32,7 @@ def get_parser():
         action="store_true"
     )
     parser.add_argument(
-        "--log-format", help="Set log format [raw|json] (default: raw)",
+        "--log-format", help="Set custom log format using Python logging formatting"
         default='raw'
     )
     parser.add_argument(

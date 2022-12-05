@@ -18,10 +18,10 @@ def main(args=None):
     parser = cmd.get_parser()
     args = parser.parse_args(args)
 
-    if args.log_format == 'raw':
+    if args.log_format:
+        log_format = args.log_format
+    else:
         log_format = "%(asctime)s %(levelname)s: %(message)s"
-    elif args.log_format == 'json':
-        log_format = '{"level":"%(levelname)s","ts":"%(created)s","logger":"%(name)s","msg":"%(message)s"}'
 
     logging.basicConfig(
         format=log_format,
