@@ -297,6 +297,7 @@ def clean_up(
     resource_context_hook: Optional[Callable[[APIObject, dict], Dict[str, Any]]] = None,
     wait_after_delete: int = 0,
     dry_run: bool = False,
+    quiet: bool = False,
 ):
 
     counter: Counter = Counter()
@@ -410,5 +411,6 @@ def clean_up(
             )
         )
     stats = ", ".join([f"{k}={v}" for k, v in counter.items()])
-    logger.info(f"Clean up run completed: {stats}")
+    if not quiet:
+        logger.info(f"Clean up run completed: {stats}")
     return counter

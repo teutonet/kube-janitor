@@ -48,6 +48,7 @@ def main(args=None):
         args.resource_context_hook,
         args.wait_after_delete,
         args.dry_run,
+        args.quiet,
     )
 
 
@@ -64,6 +65,7 @@ def run_loop(
     resource_context_hook: Optional[Callable],
     wait_after_delete: int,
     dry_run: bool,
+    quiet: bool,
 ):
     handler = shutdown.GracefulShutdown()
     while True:
@@ -81,6 +83,7 @@ def run_loop(
                 resource_context_hook=resource_context_hook,
                 wait_after_delete=wait_after_delete,
                 dry_run=dry_run,
+                quiet=quiet,
             )
         except Exception as e:
             logger.exception("Failed to clean up: %s", e)

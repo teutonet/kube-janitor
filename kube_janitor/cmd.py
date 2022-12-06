@@ -27,6 +27,11 @@ def get_parser():
         "--debug", "-d", help="Debug mode: print more information", action="store_true"
     )
     parser.add_argument(
+        "--quiet", "-q",
+        help="Quiet mode: Hides cleanup logs but keeps deletion logs",
+        action="store_true"
+    )
+    parser.add_argument(
         "--once", help="Run loop only once and exit", action="store_true"
     )
     parser.add_argument(
