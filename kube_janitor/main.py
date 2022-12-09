@@ -23,6 +23,14 @@ def main(args=None):
         level=logging.DEBUG if args.debug else logging.INFO,
     )
 
+    if '"' in args.log_format:
+        class FilterEscapeQuotes(logging.Filter):
+            def filter(self, record):
+                record.msg = record.msg.replace('"', '\\"')
+                return record
+
+        logger.addFilter(FilterEscapeQuotes())
+
     config_str = ", ".join(f"{k}={v}" for k, v in sorted(vars(args).items()))
     logger.info(f"Janitor v{__version__} started with {config_str}")
 
