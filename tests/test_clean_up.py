@@ -301,7 +301,8 @@ def test_handle_resource_expiry_expired():
     assert counter == {"namespaces-with-expiry": 1, "namespaces-deleted": 1}
 
 
-def test_clean_up_default():
+def test_clean_up_default(caplog):
+    caplog.set_level(logging.INFO)
     api_mock = MagicMock(spec=NamespacedAPIObject, name="APIMock")
 
     def get(**kwargs):
@@ -334,9 +335,52 @@ def test_clean_up_default():
         delete_notification=0,
         deployment_time_annotation=None,
         dry_run=False,
+        quiet=False,
     )
 
     assert counter["resources-processed"] == 1
+    assert "Clean up run completed" in caplog.text
+
+
+def test_clean_up_quiet(caplog):
+    caplog.set_level(logging.INFO)
+    api_mock = MagicMock(spec=NamespacedAPIObject, name="APIMock")
+
+    def get(**kwargs):
+        if kwargs.get("url") == "namespaces":
+            # kube-system is skipped
+            data = {
+                "items": [
+                    {"metadata": {"name": "default"}},
+                    {"metadata": {"name": "kube-system"}},
+                ]
+            }
+        elif kwargs["version"] == "v1":
+            data = {"resources": []}
+        elif kwargs["version"] == "/apis":
+            data = {"groups": []}
+        else:
+            data = {}
+        response = MagicMock()
+        response.json.return_value = data
+        return response
+
+    api_mock.get = get
+    counter = clean_up(
+        api_mock,
+        ALL,
+        [],
+        ALL,
+        ["kube-system"],
+        [],
+        delete_notification=0,
+        deployment_time_annotation=None,
+        dry_run=False,
+        quiet=True,
+    )
+
+    assert counter["resources-processed"] == 1
+    assert caplog.text == ""
 
 
 def test_clean_up_only_included_namespaces():

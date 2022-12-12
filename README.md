@@ -121,6 +121,10 @@ Available command line options:
 
 :   Debug mode: print more information
 
+`--quiet`
+
+:   Quiet mode: Hides cleanup logs but keeps deletion logs
+
 `--once`
 
 :   Run only once and exit. This is useful if you run the Kubernetes
