@@ -125,6 +125,10 @@ Available command line options:
 
 :   Quiet mode: Hides cleanup logs but keeps deletion logs
 
+`--log-format`
+
+:   Set custom log format using Python `logging` formatting.
+
 `--once`
 
 :   Run only once and exit. This is useful if you run the Kubernetes
@@ -206,6 +210,8 @@ Example flags:
 `--exclude-namespaces=kube-system`
 
 `--rules-file=/config/my-rules-file.yml`
+
+`--log-format='{"level":"%(levelname)s","ts":"%(created)s","logger":"%(name)s","msg":"%(message)s"}'`
 
 Rules File
 ----------

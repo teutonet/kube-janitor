@@ -1,3 +1,4 @@
+import logging
 import os.path
 from unittest.mock import MagicMock
 
@@ -77,3 +78,19 @@ def test_main_continue_on_failure(kubeconfig, monkeypatch):
     main(["--dry-run", "--interval=0"])
 
     assert len(calls) == 2
+
+
+def test_log_escape(caplog, monkeypatch):
+    caplog.set_level(logging.INFO)
+    monkeypatch.setattr(os.path, "expanduser", lambda x: str(kubeconfig))
+
+    mock_clean_up = MagicMock()
+    monkeypatch.setattr("kube_janitor.main.clean_up", mock_clean_up)
+
+    main(["--dry-run", "--once", "--log-format", "'"])
+    assert "log_format='" in caplog.text.splitlines()[0]
+
+    caplog.clear()
+
+    main(["--dry-run", "--once", "--log-format", '"'])
+    assert 'log_format=\\"' in caplog.text.splitlines()[0]
