@@ -17,6 +17,7 @@ spec:
         {{- include "kubeJanitor.selectorLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ include "kubeJanitor.fullname" . }}
+      restartPolicy: {{ .Values.restartPolicy }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{ toYaml . | indent 8 }}
