@@ -1,9 +1,17 @@
+# -- Kube-janitor execution kind [Deployment|CronJob]
 kind: Deployment
 
 image:
   # -- Image to use for deploying
   repository: hjacobs/kube-janitor
+
+  # -- Image tag override (Default is Chart `appVersion`)
+  #tag: latest
+
+  # -- Image pull policy [IfNotPresent|Always|Never]
   pullPolicy: IfNotPresent
+
+  # -- Image pull secrets to access private registries
   pullSecrets: []
 
 # -- Kube-janitor configuration
@@ -58,16 +66,19 @@ kubejanitor:
     #   jmespath: "starts_with(metadata.name, 'pr-')"
     #   ttl: 4h
 
+# -- CronJob configuration
+# Only used with CronJob kind
 cron:
-  # -- When enabled is set to false, a deployment will be used instead of a cron job.
   schedule: "*/5 * * * *"
   failedJobsHistoryLimit: 3
   # # for the cases of cron controller interuption
   # # https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/
   # startingDeadlineSeconds: 300
 
+# -- Pod restart policy [Always|OnFailure|Never]
 restartPolicy: OnFailure
 
+# -- Container resources
 resources:
   limits:
     memory: 100Mi
