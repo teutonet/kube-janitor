@@ -24,6 +24,7 @@ def main(args=None):
     )
 
     if '"' in args.log_format:
+
         class FilterEscapeQuotes(logging.Filter):
             def filter(self, record):
                 record.msg = record.msg.replace('"', '\\"')
