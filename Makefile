@@ -21,6 +21,7 @@ test: install lint
 version:
 	sed -i "s/version: v.*/version: v$(VERSION)/" deploy/*.yaml
 	sed -i "s/kube-janitor:.*/kube-janitor:$(VERSION)/" deploy/*.yaml
+	sed -i "s/appVersion:.*/appVersion: $(VERSION)/" unsupported/helm/Chart.yaml
 
 docker:
 	docker buildx create --use
