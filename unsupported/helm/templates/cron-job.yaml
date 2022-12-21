@@ -1,17 +1,11 @@
-{{- if .Values.cron.enabled }}
-{{- if .Capabilities.APIVersions.Has "batch/v1/CronJob" }}
+{{- if eq .Values.kind "CronJob" }}
 apiVersion: batch/v1
-{{- else }}
-apiVersion: batch/v1beta1
-{{- end }}
 kind: CronJob
 metadata:
-  name: {{ template "chart.fullname" . }}
+  name: {{ template "kubeJanitor.fullname" . }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
-    app: {{ template "chart.name" . }}
-    chart: {{ template "chart.chart" . }}
-    release: {{ .Release.Name }}
-    heritage: {{ .Release.Service }}
+    {{- include "kubeJanitor.labels" . | nindent 4 }}
 spec:
   schedule: "{{ .Values.cron.schedule }}"
   {{- if .Values.cron.successfulJobsHistoryLimit }}
@@ -29,50 +23,54 @@ spec:
   jobTemplate:
     metadata:
       labels:
-        app: {{ template "chart.name" . }}
+        {{- include "kubeJanitor.selectorLabels" . | nindent 8 }}
     spec:
       template:
         metadata:
           labels:
-            app: {{ template "chart.name" . }}
+            {{- include "kubeJanitor.selectorLabels" . | nindent 12 }}
         spec:
-          serviceAccountName: {{ template "chart.fullname" . }}
+          serviceAccountName: {{ template "kubeJanitor.fullname" . }}
           restartPolicy: {{ .Values.restartPolicy }}
-          {{- if .Values.nodeSelector }}
+          {{- with .Values.nodeSelector }}
           nodeSelector:
-{{ toYaml .Values.nodeSelector | indent 12 }}
+            {{ toYaml . | indent 12 }}
           {{- end }}
-          {{- if .Values.affinity }}
+          {{- with .Values.affinity }}
           affinity:
-{{ toYaml .Values.affinity | indent 12 }}
+            {{ toYaml . | indent 12 }}
           {{- end }}
-          {{- if .Values.tolerations }}
+          {{- with .Values.tolerations }}
           tolerations:
-{{ toYaml .Values.tolerations | indent 12 }}
+            {{ toYaml . | indent 12 }}
           {{- end }}
-          {{- if .Values.image.pullSecrets }}
+          {{- with .Values.image.pullSecrets }}
           imagePullSecrets:
-{{ toYaml .Values.image.pullSecrets | indent 12 }}
+            {{ toYaml . | indent 12 }}
           {{- end }}
           containers:
           - name: {{ .Chart.Name }}
-            image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+            image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
             imagePullPolicy: {{ .Values.image.pullPolicy }}
             args:
-{{- include "kubeJanitor.args" . | indent 14 }}
-            {{- if .Values.resources }}
+              {{- include "kubeJanitor.args" . | indent 14 }}
+            {{- with .Values.resources }}
             resources:
-{{ toYaml .Values.resources | indent 14 }}
+              {{- toYaml . | nindent 14 }}
             {{- end }}
             securityContext:
               readOnlyRootFilesystem: true
               runAsNonRoot: true
               runAsUser: 1000
+            {{- if .Values.kubejanitor.rules }}
             volumeMounts:
-              - name: {{ template "chart.fullname" . }}-volume
+              - name: {{ template "kubeJanitor.fullname" . }}-volume
                 mountPath: /config
+            {{- end }}
+          {{- if .Values.kubejanitor.rules }}
           volumes:
-            - name: {{ template "chart.fullname" . }}-volume
+            - name: {{ template "kubeJanitor.fullname" . }}-volume
               configMap:
-                name: {{ template "chart.fullname" . }}
+                name: {{ template "kubeJanitor.fullname" . }}
+          {{- end }}
 {{- end }}
