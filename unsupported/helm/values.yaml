@@ -75,8 +75,8 @@ cron:
   # # https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/
   # startingDeadlineSeconds: 300
 
-# -- Pod restart policy [Always|OnFailure|Never]
-restartPolicy: OnFailure
+  # -- Pod restart policy [Always|OnFailure|Never]
+  restartPolicy: OnFailure
 
 # -- Container resources
 resources:
