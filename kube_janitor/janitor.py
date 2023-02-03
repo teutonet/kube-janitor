@@ -219,10 +219,10 @@ def handle_resource_on_ttl(
                 age = utcnow() - deployment_time
                 age_formatted = format_duration(int(age.total_seconds()))
                 logger.debug(
-                    f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} with {ttl} TTL is {age_formatted} old'
+                    f'{resource.version} {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} with {ttl} TTL is {age_formatted} old'
                 )
                 if age.total_seconds() > ttl_seconds:
-                    message = f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} with {ttl} TTL is {age_formatted} old and will be deleted ({reason})'
+                    message = f'{resource.version} {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} with {ttl} TTL is {age_formatted} old and will be deleted ({reason})'
                     logger.info(message)
                     create_event(
                         resource, message, "TimeToLiveExpired", dry_run=dry_run
@@ -372,7 +372,7 @@ def clean_up(
                     # objects might be available via multiple API versions (e.g. deployments appear as extensions/v1beta1 and apps/v1)
                     # => process them only once
                     object_id = (resource.kind, resource.namespace, resource.name)
-                    if object_id in already_seen:
+                    if object_id in already_seen and resource.version != 'serving.knative.dev/v1':
                         continue
                     already_seen.add(object_id)
                     if matches_resource_filter(
