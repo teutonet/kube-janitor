@@ -32,7 +32,6 @@ def matches_resource_filter(
     include_namespaces: frozenset,
     exclude_namespaces: frozenset,
 ):
-
     resource_type_plural = resource.endpoint
     if resource.kind == "Namespace":
         namespace = resource.name
@@ -299,7 +298,6 @@ def clean_up(
     dry_run: bool = False,
     quiet: bool = False,
 ):
-
     counter: Counter = Counter()
     cache: Dict[str, Any] = {}
 

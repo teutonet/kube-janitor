@@ -22,7 +22,7 @@ repos:
         exclude: ^unsupported/helm/templates/.*$|kustomization.yaml
 
   - repo: https://github.com/ambv/black
-    rev: 22.12.0
+    rev: 23.1.0
     hooks:
       - id: black
 
@@ -42,7 +42,7 @@ repos:
         stages: [push]
 
   - repo: https://github.com/PyCQA/pydocstyle
-    rev: 6.1.1
+    rev: 6.3.0
     hooks:
       - id: pydocstyle
         args: ["--ignore=D10,D21,D202"]
@@ -69,7 +69,7 @@ repos:
         stages: [push]
 
   - repo: https://github.com/adrienverge/yamllint
-    rev: v1.28.0
+    rev: v1.29.0
     hooks:
       - id: yamllint
         args: ["--strict", "-d", "{rules: {line-length: {max: 180}}}"]
@@ -82,7 +82,7 @@ repos:
         #
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v0.991
+    rev: v1.0.0
     hooks:
       - id: mypy
         additional_dependencies: [types-PyYAML]
@@ -111,7 +111,7 @@ repos:
         args: ["--django"]
 
   - repo: https://github.com/pre-commit/pygrep-hooks
-    rev: v1.9.0
+    rev: v1.10.0
     hooks:
       #      - id: rst-backticks
       - id: python-use-type-annotations
@@ -124,6 +124,6 @@ repos:
   # http://jorisroovers.com/gitlint/#using-gitlint-through-pre-commit
 
   - repo: https://github.com/jorisroovers/gitlint
-    rev:  v0.18.0
+    rev:  v0.19.0dev
     hooks:
       - id: gitlint
