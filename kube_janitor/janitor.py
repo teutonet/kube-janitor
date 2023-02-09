@@ -372,7 +372,11 @@ def clean_up(
                     # objects might be available via multiple API versions (e.g. deployments appear as extensions/v1beta1 and apps/v1)
                     # => process them only once
                     object_id = (resource.kind, resource.namespace, resource.name)
-                    if object_id in already_seen and resource.version != 'serving.knative.dev/v1':
+                    if (
+                        object_id in already_seen
+                        # HACK: allow reaping of Service resources from KNative
+                        and resource.version != "serving.knative.dev/v1"
+                    ):
                         continue
                     already_seen.add(object_id)
                     if matches_resource_filter(
