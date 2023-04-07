@@ -1,3 +1,4 @@
+import os
 import datetime
 import logging
 import time
@@ -15,6 +16,7 @@ from pykube.objects import APIObject
 from .helper import format_duration
 from .helper import parse_expiry
 from .helper import parse_ttl
+from .helper import send_notification_webhook
 from .resource_context import get_resource_context
 from .resources import get_namespaced_resource_types
 
@@ -111,9 +113,11 @@ def send_delete_notification(
     resource, reason: str, expire: datetime.datetime, dry_run: bool
 ):
     formatted_expire_datetime = expire.strftime("%Y-%m-%dT%H:%M:%SZ")
-    message = f'{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} will be deleted at {formatted_expire_datetime} ({reason})'
+    context_name = os.getenv("CONTEXT_NAME")
+    message = f'{"["+context_name+"]" if context_name else ""} {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} will be deleted at {formatted_expire_datetime} ({reason})'
     logger.info(message)
     create_event(resource, message, "DeleteNotification", dry_run=dry_run)
+    send_notification_webhook(message)
     add_notification_flag(resource, dry_run=dry_run)
 
 
@@ -153,23 +157,26 @@ def create_event(resource, message: str, reason: str, dry_run: bool):
 
 
 def delete(resource, wait_after_delete: int, dry_run: bool):
+    context_name = os.getenv("CONTEXT_NAME")
     if dry_run:
-        logger.info(
-            f'**DRY-RUN**: would delete {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}'
-        )
+        message = f'**DRY-RUN**: {"["+context_name+"]" if context_name else ""} would delete {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}'
+        logger.info(message)
+        send_notification_webhook(message)
     else:
-        logger.info(
-            f'Deleting {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}..'
-        )
+        message = f'Deleting {"["+context_name+"]" if context_name else ""} {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}..'
+        logger.info(message)
+        send_notification_webhook(message)
         try:
             # force cascading delete also for older objects (e.g. extensions/v1beta1)
             # see https://kubernetes.io/docs/concepts/workloads/controllers/garbage-collection/#setting-the-cascading-deletion-policy
             # use "Background" instead of "Foreground" to fix CRD deletion, see https://codeberg.org/hjacobs/kube-janitor/issues/47
             resource.delete(propagation_policy="Background")
+            message = f'{"["+context_name+"]" if context_name else ""} {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} deleted'
+            send_notification_webhook(message)
         except Exception as e:
-            logger.error(
-                f'Could not delete {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}: {e}'
-            )
+            message = f'Could not delete {"["+context_name+"]" if context_name else ""} {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}: {e}'
+            logger.error(message)
+            send_notification_webhook(message)
         if wait_after_delete > 0:
             logger.debug(f"Waiting {wait_after_delete}s after deletion")
             time.sleep(wait_after_delete)
