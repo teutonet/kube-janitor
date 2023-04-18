@@ -38,6 +38,11 @@ def main(args=None):
     if args.dry_run:
         logger.info("**DRY-RUN**: no deletions will be performed!")
 
+    if args.include_cluster_resources:
+        logger.info(
+            "**INCLUDE CLUSTER RESOURCES**: Cluster scoped resources will be included in this run"
+        )
+
     if args.rules_file:
         rules = load_rules_from_file(args.rules_file)
         logger.info(f"Loaded {len(rules)} rules from file {args.rules_file}")
@@ -58,6 +63,7 @@ def main(args=None):
         args.wait_after_delete,
         args.dry_run,
         args.quiet,
+        args.include_cluster_resources,
     )
 
 
@@ -75,6 +81,7 @@ def run_loop(
     wait_after_delete: int,
     dry_run: bool,
     quiet: bool,
+    include_cluster_resources: bool,
 ):
     handler = shutdown.GracefulShutdown()
     while True:
@@ -93,6 +100,7 @@ def run_loop(
                 wait_after_delete=wait_after_delete,
                 dry_run=dry_run,
                 quiet=quiet,
+                include_cluster_resources=include_cluster_resources,
             )
         except Exception as e:
             logger.exception("Failed to clean up: %s", e)

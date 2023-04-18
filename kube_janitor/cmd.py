@@ -88,4 +88,9 @@ def get_parser():
         type=get_hook_function,
         help="Optional hook to extend the '_context' object with custom information, e.g. to base decisions on external systems",
     )
+    parser.add_argument(
+        "--include-cluster-resources",
+        help="Optional includes cluster scoped resources",
+        action="store_true",
+    )
     return parser

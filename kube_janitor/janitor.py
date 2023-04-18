@@ -18,7 +18,7 @@ from .helper import parse_expiry
 from .helper import parse_ttl
 from .helper import send_notification_webhook
 from .resource_context import get_resource_context
-from .resources import get_namespaced_resource_types
+from .resources import get_resource_types
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +33,7 @@ def matches_resource_filter(
     exclude_resources: frozenset,
     include_namespaces: frozenset,
     exclude_namespaces: frozenset,
+    include_cluster_resources,
 ):
     resource_type_plural = resource.endpoint
     if resource.kind == "Namespace":
@@ -41,8 +42,13 @@ def matches_resource_filter(
         namespace = resource.namespace
 
     if namespace is None:
-        # skip all non-namespaced resources
-        return False
+        if include_cluster_resources:
+            # Namespace filters do NOT apply to cluster scoped resources
+            include_namespaces = frozenset(["all"])
+            exclude_namespaces = frozenset()
+        else:
+            # skip all non-namespaced resources
+            return False
 
     resource_included = (
         "all" in include_resources or resource_type_plural in include_resources
@@ -304,6 +310,7 @@ def clean_up(
     wait_after_delete: int = 0,
     dry_run: bool = False,
     quiet: bool = False,
+    include_cluster_resources: bool = False,
 ):
     counter: Counter = Counter()
     cache: Dict[str, Any] = {}
@@ -327,6 +334,7 @@ def clean_up(
                 exclude_resources,
                 include_namespaces,
                 exclude_namespaces,
+                include_cluster_resources,
             ):
                 counter.update(
                     handle_resource_on_ttl(
@@ -358,7 +366,7 @@ def clean_up(
 
     filtered_resources = []
 
-    resource_types = get_namespaced_resource_types(api)
+    resource_types = get_resource_types(api)
     for _type in resource_types:
         if (
             "all" in include_resources and _type.endpoint not in exclude_resources
@@ -374,6 +382,10 @@ def clean_up(
                         )
 
                 for resource in resources:
+                    # Namespaces are handled in the first block of this function. If `include-cluster-resources` becomes the default
+                    # this condition could be removed, and the initial handling of namespace could too.
+                    if resource.kind == "Namespace":
+                        continue
                     # objects might be available via multiple API versions (e.g. deployments appear as extensions/v1beta1 and apps/v1)
                     # => process them only once
                     object_id = (resource.kind, resource.namespace, resource.name)
@@ -390,6 +402,7 @@ def clean_up(
                         exclude_resources,
                         include_namespaces,
                         exclude_namespaces,
+                        include_cluster_resources,
                     ):
                         filtered_resources.append(resource)
                     else:

@@ -197,6 +197,12 @@ Available command line options:
     a random dice value (1-6):
     `--resource-context-hook=kube_janitor.example_hooks.random_dice`.
 
+`--include-cluster-resources`
+
+:  Optional: enable deletion of cluster-scoped resources. If this flag
+   is not set, the only cluster-scoped resources that will be handled is
+   `Namespaces`.
+
 Example flags:
 
 `--interval=20`
