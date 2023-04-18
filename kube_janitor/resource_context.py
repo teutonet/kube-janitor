@@ -37,7 +37,7 @@ def get_objects_in_namespace(
         try:
             objects = list(clazz.objects(api, namespace=namespace))
         except:
-            logger.warn(f'Failed to get {clazz.version}/{clazz.kind} in {namespace}')
+            logger.warn(f"Failed to get {clazz.version}/{clazz.kind} in {namespace}")
             return []
         cache[cache_key] = objects
 

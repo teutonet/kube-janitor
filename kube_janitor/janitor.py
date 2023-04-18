@@ -1,6 +1,6 @@
-import os
 import datetime
 import logging
+import os
 import time
 from collections import Counter
 from typing import Any
@@ -120,7 +120,7 @@ def send_delete_notification(
 ):
     formatted_expire_datetime = expire.strftime("%Y-%m-%dT%H:%M:%SZ")
     context_name = os.getenv("CONTEXT_NAME")
-    message = f'{"["+context_name+"]" if context_name else ""} {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} will be deleted at {formatted_expire_datetime} ({reason})'
+    message = f'{"["+context_name+"] " if context_name else ""}{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name} will be deleted at {formatted_expire_datetime} ({reason})'
     logger.info(message)
     create_event(resource, message, "DeleteNotification", dry_run=dry_run)
     send_notification_webhook(message)
@@ -169,7 +169,7 @@ def delete(resource, wait_after_delete: int, dry_run: bool):
         logger.info(message)
         send_notification_webhook(message)
     else:
-        message = f'Deleting {"["+context_name+"]" if context_name else ""} {resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}..'
+        message = f'Deleting {"["+context_name+"] " if context_name else ""}{resource.kind} {resource.namespace+"/" if resource.namespace else ""}{resource.name}..'
         logger.info(message)
         send_notification_webhook(message)
         try:

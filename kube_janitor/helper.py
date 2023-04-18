@@ -1,11 +1,11 @@
 import datetime
-import os
-import re
-import requests
 import json
 import logging
+import os
+import re
 
 import pykube
+import requests
 
 
 logger = logging.getLogger(__name__)
@@ -89,16 +89,16 @@ def get_kube_api():
 
 
 def send_notification_webhook(message: str):
-    if "WEBHOOK_URL" not in os.environ:
+    webhook_url = os.getenv("WEBHOOK_URL")
+
+    if not webhook_url:
         return
 
     try:
         requests.post(
-            url=os.getenv("WEBHOOK_URL"),
+            url=webhook_url,
             data=json.dumps({"message": message}),
-            headers={
-                "Content-Type": "application/json"
-            }
+            headers={"Content-Type": "application/json"},
         )
     except Exception as e:
         logger.error(e)
